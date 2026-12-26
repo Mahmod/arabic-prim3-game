@@ -1,5 +1,7 @@
 // Main Application Controller — Adventure Map, Robot Buddy, Study Card, Game Runner, Final Exam, Mistakes Review & Parent Dashboard
 const App = (() => {
+  const BOOK_PDF = 'book/Arabic_Prim3_TR1.pdf';
+
   const ROBOT_THEMES = {
     amber: { body: '#FFB830', accent: '#2563EB', visor: '#1E293B', glow: '#38BDF8' },
     teal: { body: '#14B8A6', accent: '#F59E0B', visor: '#0F172A', glow: '#5EEAD4' },
@@ -218,9 +220,12 @@ const App = (() => {
           </div>
           <div class="lesson-card-footer">
             <span class="lesson-q-count">🎮 ${lesson.questions.length} تحديات ${prog ? `• أفضل نتيجة: ${prog.bestPct}٪` : ''}</span>
-            <button type="button" class="btn-play-lesson" data-lesson-id="${lesson.id}">
-              ${prog?.completed ? 'العب مجددًا ⭐' : 'ابدأ اللعب 🚀'}
-            </button>
+            <div class="lesson-footer-actions">
+              ${lesson.bookPage ? `<a href="${BOOK_PDF}#page=${lesson.bookPage}" target="_blank" rel="noopener" class="btn-book-chip" title="افتح الدرس في الكتاب المدرسي">📖 ${lesson.bookPagesLabel || 'الكتاب'}</a>` : ''}
+              <button type="button" class="btn-play-lesson" data-lesson-id="${lesson.id}">
+                ${prog?.completed ? 'العب مجددًا ⭐' : 'ابدأ اللعب 🚀'}
+              </button>
+            </div>
           </div>
         `;
 
@@ -256,6 +261,21 @@ const App = (() => {
 
     const content = document.getElementById('studyContent');
     let html = '';
+
+    if (lesson.bookPage) {
+      html += `
+        <div class="study-book-bar">
+          <div>
+            <strong>📖 افتح الدرس من كتاب الوزارة المدرسي (PDF)</strong>
+            <div class="small-muted">صفحات الدرس في الكتاب: ${lesson.bookPagesLabel || `ص ${lesson.bookPage - 1}`}</div>
+          </div>
+          <div class="study-book-links">
+            <a href="${BOOK_PDF}#page=${lesson.bookPage}" target="_blank" rel="noopener" class="btn-book-pill">📖 افتح الدرس (${lesson.bookPagesLabel || 'PDF'})</a>
+            ${lesson.listeningPdfPage ? `<a href="${BOOK_PDF}#page=${lesson.listeningPdfPage}" target="_blank" rel="noopener" class="btn-book-pill secondary">🎧 نص الاستماع بالكتاب</a>` : ''}
+          </div>
+        </div>
+      `;
+    }
 
     if (sc.audioText) {
       html += `
