@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مغامرة لغتي العربية — الصف الثالث الابتدائي (الترم الأول)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+
+  <!-- Top HUD Navigation -->
+  <header class="top-hud">
+    <div class="hud-inner">
+      <button type="button" class="hud-profile-btn" id="btnProfileOpen" title="تخصيص اسمك واسم الروبوت">
+        <span id="hudRobotIcon"></span>
+        <div class="hud-names">
+          <div class="hud-player-name" id="hudPlayerName">البطل</div>
+          <div class="hud-robot-name" id="hudRobotName">روبوتي: فَصيح</div>
+        </div>
+      </button>
+
+      <div class="hud-stats">
+        <span class="stat-pill pill-rank" id="hudRankTitle">🌱 مُستكشِف صغير</span>
+        <span class="stat-pill pill-stars">⭐ <span id="hudStars">0 / 48</span></span>
+        <span class="stat-pill pill-xp">⚡ <span id="hudXp">0 XP</span></span>
+        <span class="stat-pill pill-streak" title="أيام المذاكرة المتتالية">🔥 <span id="hudStreak">1</span></span>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="icon-btn" id="btnSoundToggle" aria-label="الصوت">🔊</button>
+        <button type="button" class="btn-parent-dash" id="btnParentDash">📊 لوحة ولي الأمر</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- VIEW 1: Adventure Curriculum Map -->
+    <div id="viewMap" class="app-view">
+      <section class="hero-card">
+        <div class="hero-robot-wrap" id="heroRobotSlot"></div>
+        <div class="hero-text">
+          <h1 id="heroGreeting">أهلًا يا بطل!</h1>
+          <p id="heroSubtext">جاهز لمغامرة اليوم في منهج اللغة العربية للصف الثالث الابتدائي؟</p>
+          <div class="hero-progress-wrap">
+            <div class="hero-prog-top">
+              <span>تقدمك في منهج الترم الأول ٢٠٢٦</span>
+              <span id="overallPctLabel">0٪</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="overallBarFill" style="width: 0%"></div>
+            </div>
+            <div class="rank-sub" id="rankProgressText"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Special Challenge Modes -->
+      <section class="special-modes-grid">
+        <button type="button" class="special-card card-mistakes" id="btnOpenMistakes">
+          <div class="special-left">
+            <div class="special-emoji">🧰</div>
+            <div>
+              <div class="special-title">
+                صندوق مراجعة الأخطاء
+                <span class="count-badge hidden" id="mistakesBadge">0</span>
+              </div>
+              <div class="special-desc" id="mistakesCountText">تدرَّب على الأسئلة التي أخطأت فيها لتتقنها!</div>
+            </div>
+          </div>
+          <span style="font-size:1.3rem;">⬅️</span>
+        </button>
+
+        <button type="button" class="special-card card-final-exam" id="btnStartFinalExam">
+          <div class="special-left">
+            <div class="special-emoji">👑</div>
+            <div>
+              <div class="special-title">الامتحان النهائي الشامل</div>
+              <div class="special-desc">١٥ سؤالًا متنوعًا من الوحدات الثلاث للاستعداد للامتحان!</div>
+            </div>
+          </div>
+          <div id="finalExamStars"></div>
+        </button>
+      </section>
+
+      <!-- Unit Filter Bar -->
+      <nav class="unit-tabs" aria-label="تصفية الوحدات">
+        <button type="button" class="unit-tab active" data-unit="all">🗺️ كل الوحدات</button>
+        <button type="button" class="unit-tab" data-unit="unit1">🌱 الوحدة ١: العمل والأمل</button>
+        <button type="button" class="unit-tab" data-unit="unit2">💚 الوحدة ٢: صفاتي الجميلة</button>
+        <button type="button" class="unit-tab" data-unit="unit3">🇪🇬 الوحدة ٣: أحب بلدي</button>
+      </nav>
+
+      <!-- Unit Islands Rendered Dynamically -->
+      <div id="unitsContainer"></div>
+    </div>
+
+    <!-- VIEW 2: Pre-Game Quick Study Card -->
+    <div id="viewStudy" class="app-view hidden">
+      <div class="study-shell">
+        <div class="study-top-bar">
+          <span class="study-unit-pill" id="studyUnitPill">الوحدة الأولى</span>
+          <button type="button" class="btn-ghost" id="btnBackFromStudy">🗺️ العودة للخريطة</button>
+        </div>
+
+        <h2 class="study-title" id="studyTitle"></h2>
+
+        <div class="robot-banner">
+          <div id="studyRobotSlot"></div>
+          <div class="robot-speech" id="studyRobotTip"></div>
+        </div>
+
+        <div id="studyContent"></div>
+
+        <div class="study-footer">
+          <button type="button" class="btn-primary btn-large" id="btnStartGameFromStudy">🚀 ابدأ لعبة الدرس الآن!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: Interactive Game Arena -->
+    <div id="viewGame" class="app-view hidden">
+      <div class="game-shell">
+        <div class="game-top-bar">
+          <button type="button" class="btn-ghost" id="btnExitGame">✖ خروج للخريطة</button>
+          <div class="game-meta">
+            <span class="game-lesson-title" id="gameLessonTitle"></span>
+            <span class="combo-pill hidden" id="gameComboPill">🔥 متتالية ×2</span>
+            <span class="xp-live-pill" id="gameXpLive">+0 XP</span>
+          </div>
+        </div>
+
+        <div class="game-progress-row">
+          <div class="game-progress-track">
+            <div class="game-progress-fill" id="gameProgressFill" style="width: 0%"></div>
+          </div>
+          <span class="game-step-counter" id="gameStepCounter">السؤال 1 من 8</span>
+        </div>
+
+        <div class="robot-banner">
+          <div id="gameRobotSlot"></div>
+          <div class="robot-speech" id="gameRobotSpeech"></div>
+        </div>
+
+        <div id="questionStage"></div>
+
+        <div class="feedback-bar hidden" id="feedbackBar">
+          <div>
+            <div class="fb-headline" id="feedbackHeadline"></div>
+            <div class="fb-text" id="feedbackText"></div>
+          </div>
+          <button type="button" class="btn-primary" id="btnNextQuestion">السؤال التالي ⬅️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: Victory & Celebration -->
+    <div id="viewVictory" class="app-view hidden">
+      <div class="victory-shell">
+        <div id="victoryRobotSlot"></div>
+        <div class="victory-stars-row" id="victoryStarsRow"></div>
+        <h2 id="victoryTitle">أحسنت يا بطل!</h2>
+        <p id="victoryLessonName" style="color: var(--ink-muted); font-weight: 800; margin-top: -6px;"></p>
+
+        <div class="victory-stats">
+          <div class="vic-stat-card">
+            <div class="vic-stat-label">نتيجتك</div>
+            <div class="vic-stat-val" id="victoryScoreBig">8 / 8 (100٪)</div>
+          </div>
+          <div class="vic-stat-card">
+            <div class="vic-stat-label">نقاط الخبرة</div>
+            <div class="vic-stat-val" id="victoryXpEarned">+120 XP</div>
+          </div>
+        </div>
+
+        <div class="new-badges-box hidden" id="victoryNewBadges"></div>
+
+        <div class="victory-actions">
+          <button type="button" class="btn-primary btn-large" id="btnVictoryNext">الدرس التالي ⬅️</button>
+          <button type="button" class="btn-primary btn-coral" id="btnVictoryReplay">🔄 إعادة اللعب</button>
+          <button type="button" class="btn-ghost" id="btnVictoryMap">🗺️ العودة للخريطة</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL 1: Welcome & Name Your Robot Buddy (Inspired by Page 4 of the Book!) -->
+  <div class="modal-backdrop hidden" id="modalProfile">
+    <div class="modal-card profile-center">
+      <button type="button" class="modal-close" id="btnCloseProfile" aria-label="إغلاق">✕</button>
+      <div id="profileRobotPreview"></div>
+      <h2 style="margin: 8px 0 4px; font-weight: 900;">مرحبًا يا صديقي! 🤖</h2>
+      <p style="margin: 0 0 18px; color: var(--ink-soft); font-weight: 700;">
+        تمامًا مثل الصفحة الأولى في كتابك: سأصحبك في رحلة اللغة العربية للصف الثالث الابتدائي! اختر اسمك واسم الروبوت الخاص بك:
+      </p>
+
+      <div class="form-field">
+        <label for="inputPlayerName">اسم البطل (ابنك):</label>
+        <input type="text" id="inputPlayerName" placeholder="مثال: آدم، يوسف، عمر..." maxlength="24" />
+      </div>
+
+      <div class="form-field">
+        <label for="inputRobotName">اسم الروبوت المساعد:</label>
+        <input type="text" id="inputRobotName" value="فَصيح" maxlength="20" />
+        <div class="preset-row">
+          <button type="button" class="robot-preset-btn">فَصيح</button>
+          <button type="button" class="robot-preset-btn">ذَكي</button>
+          <button type="button" class="robot-preset-btn">بَطل</button>
+          <button type="button" class="robot-preset-btn">نُور</button>
+          <button type="button" class="robot-preset-btn">عَبقري</button>
+        </div>
+      </div>
+
+      <div style="font-weight:800; font-size:0.9rem;">اختر لون الروبوت:</div>
+      <div class="theme-dots">
+        <button type="button" class="theme-dot active" data-theme="amber" style="background:#FFB830;" title="ذهبي"></button>
+        <button type="button" class="theme-dot" data-theme="teal" style="background:#14B8A6;" title="فيروزي"></button>
+        <button type="button" class="theme-dot" data-theme="purple" style="background:#8B5CF6;" title="بنفسجي"></button>
+        <button type="button" class="theme-dot" data-theme="coral" style="background:#FF6B4A;" title="برتقالي"></button>
+      </div>
+
+      <button type="button" class="btn-primary btn-large" id="btnSaveProfile" style="width:100%;">🚀 هيا نبدأ المغامرة!</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Parent Progress Dashboard -->
+  <div class="modal-backdrop hidden" id="modalParent">
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close" id="btnCloseParent" aria-label="إغلاق">✕</button>
+      <h2 style="margin: 0 0 4px; font-weight: 900;">📊 لوحة متابعة ولي الأمر</h2>
+      <p style="margin: 0; color: var(--ink-muted); font-weight: 700;">
+        تقرير جاهزية البطل <strong id="dashStudentName" style="color:var(--ink);"></strong> لامتحان اللغة العربية — الصف الثالث الابتدائي (الترم الأول)
+      </p>
+
+      <div class="dash-kpis">
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="dashReadiness">0٪</div>
+          <div class="dash-kpi-label">الجاهزية للامتحان</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="dashLessonsDone">0 / 15</div>
+          <div class="dash-kpi-label">الدروس المكتملة</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="dashStarsTotal">0 / 48 ⭐</div>
+          <div class="dash-kpi-label">إجمالي النجوم</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-val" id="dashMistakesCount">0</div>
+          <div class="dash-kpi-label">أسئلة بصندوق المراجعة</div>
+        </div>
+      </div>
+
+      <h3 class="dash-section-title">📈 مستوى الإتقان حسب المهارة</h3>
+      <div id="dashSkillsList"></div>
+
+      <h3 class="dash-section-title">🏅 أوسمة البطل</h3>
+      <div class="dash-badges-grid" id="dashBadgesGrid"></div>
+
+      <div class="dash-footer">
+        <button type="button" class="btn-danger-link" id="btnResetProgress">🗑️ إعادة ضبط التقدم</button>
+        <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:700;">يُحفظ التقدم تلقائيًا على هذا الجهاز</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/curriculum_u1.js"></script>
+  <script src="js/curriculum_u2.js"></script>
+  <script src="js/curriculum_u3.js"></script>
+  <script src="js/game_engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
